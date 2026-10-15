@@ -1,0 +1,144 @@
+// The interface between argos and a language plugin.
+//
+// Adapted from the WIT files of `zed_extension_api` 0.7.0 (`wit/since_v0.6.0`),
+// Copyright Zed Industries, Inc., licensed under the Apache License 2.0. Cut down to
+// what argos's first plugins need, and renamed into the `argos:extension` package.
+// See NOTICE at the root of this crate.
+
+package argos:extension;
+
+interface common {
+    /// A list of environment variables.
+    type env-vars = list<tuple<string, string>>;
+
+    /// A command.
+    record command {
+        /// The program to run: a path, or a name looked up on the `PATH`.
+        command: string,
+        /// The arguments to pass to it.
+        args: list<string>,
+        /// Variables added to its environment.
+        env: env-vars,
+    }
+}
+
+interface platform {
+    /// An operating system.
+    enum os {
+        mac,
+        linux,
+        windows,
+    }
+
+    /// A processor architecture.
+    enum architecture {
+        aarch64,
+        x86,
+        x8664,
+    }
+
+    /// The operating system and architecture argos runs on.
+    current-platform: func() -> tuple<os, architecture>;
+}
+
+interface github {
+    /// A GitHub release.
+    record github-release {
+        /// The release's tag.
+        version: string,
+        /// The files attached to it.
+        assets: list<github-release-asset>,
+    }
+
+    /// A file attached to a GitHub release.
+    record github-release-asset {
+        /// Its file name.
+        name: string,
+        /// Where it is downloaded from.
+        download-url: string,
+    }
+
+    /// Which releases are considered.
+    record github-release-options {
+        /// Leave out releases without files.
+        require-assets: bool,
+        /// Take pre-releases too.
+        pre-release: bool,
+    }
+
+    /// The latest release of `repo` (`owner/name`). The host makes the request.
+    latest-github-release: func(repo: string, options: github-release-options) -> result<github-release, string>;
+}
+
+interface nodejs {
+    /// The version of the package installed in the plugin's work folder, if any.
+    npm-package-installed-version: func(package-name: string) -> result<option<string>, string>;
+
+    /// Installs a package into the plugin's work folder with the `npm` on the `PATH`.
+    /// `version` is anything `npm install name@version` takes, `latest` included.
+    npm-install-package: func(package-name: string, version: string) -> result<_, string>;
+}
+
+world extension {
+    import platform;
+    import github;
+    import nodejs;
+
+    use common.{command, env-vars};
+
+    /// Called once, right after the plugin is loaded.
+    export init-extension: func();
+
+    /// How a downloaded file is unpacked.
+    enum downloaded-file-type {
+        /// A gzipped file (`.gz`), written unpacked to the path.
+        gzip,
+        /// A gzipped tar archive (`.tar.gz`), unpacked into the path as a folder.
+        gzip-tar,
+        /// A ZIP archive, unpacked into the path as a folder.
+        zip,
+        /// A plain file, written as it is.
+        uncompressed,
+    }
+
+    /// Where the installation of a language server stands.
+    variant language-server-installation-status {
+        none,
+        downloading,
+        checking-for-update,
+        failed(string),
+    }
+
+    /// The path of a program on the `PATH`, as the host finds it (with the extensions
+    /// Windows runs, such as `.exe` and `.cmd`).
+    import which: func(binary-name: string) -> option<string>;
+
+    /// Downloads `url` to `file-path`, relative to the plugin's work folder, and unpacks
+    /// it as `file-type` says. The host makes the request.
+    import download-file: func(url: string, file-path: string, file-type: downloaded-file-type) -> result<_, string>;
+
+    /// Makes the file at `filepath` (relative to the work folder) executable.
+    import make-file-executable: func(filepath: string) -> result<_, string>;
+
+    /// Tells the owner where the installation of a language server stands.
+    import set-language-server-installation-status: func(language-server-name: string, status: language-server-installation-status);
+
+    /// The folder a language server is started for.
+    resource worktree {
+        /// The folder's absolute path.
+        root-path: func() -> string;
+        /// The text of a file of the folder (a path relative to it).
+        read-text-file: func(path: string) -> result<string, string>;
+        /// The environment the host runs in.
+        shell-env: func() -> env-vars;
+    }
+
+    /// The command that starts the language server `language-server-id`.
+    export language-server-command: func(language-server-id: string, worktree: borrow<worktree>) -> result<command, string>;
+
+    /// The `initializationOptions` of the server, as JSON.
+    export language-server-initialization-options: func(language-server-id: string, worktree: borrow<worktree>) -> result<option<string>, string>;
+
+    /// The settings the server reads with `workspace/configuration`, as JSON.
+    export language-server-workspace-configuration: func(language-server-id: string, worktree: borrow<worktree>) -> result<option<string>, string>;
+}

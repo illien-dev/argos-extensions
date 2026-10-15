@@ -1,0 +1,13 @@
+id = "rust"
+name = "Rust"
+version = "0.1.0"
+schema_version = 1
+authors = ["argos"]
+description = "Completions and error marks for Rust, through rust-analyzer: the one on the PATH, or the latest release, downloaded."
+
+[language_servers.rust-analyzer]
+name = "rust-analyzer"
+languages = ["Rust"]
+
+[languages.Rust]
+path_suffixes = ["rs"]

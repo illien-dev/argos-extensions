@@ -1,0 +1,32 @@
+# Builds every plugin of the index and publishes a release with the archives and
+# index.json, when a tag v* is pushed.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust target
+        run: rustup target add wasm32-wasip2
+      - name: Package
+        shell: powershell
+        run: |
+          $base = "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/"
+          powershell -NoProfile -ExecutionPolicy Bypass -File extensions\tool\package.ps1 -BaseUrl $base
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.ref_name }}"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "Plugins of the index at ${{ github.sha }}."
+          gh release upload "$tag" target/extensions/dist/*.tar.gz target/extensions/dist/index.json --clobber

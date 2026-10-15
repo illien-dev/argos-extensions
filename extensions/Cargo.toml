@@ -1,0 +1,16 @@
+# The language plugins of this repository: a workspace of their own, built for
+# wasm32-wasip2 only (extensions/tool/package.ps1). The main workspace excludes this
+# folder, so `cargo test --workspace` never builds them for the host.
+[workspace]
+resolver = "2"
+members = ["typescript", "rust"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

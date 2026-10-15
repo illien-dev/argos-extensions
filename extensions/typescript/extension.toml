@@ -1,0 +1,28 @@
+id = "typescript"
+name = "TypeScript and JavaScript"
+version = "0.1.1"
+schema_version = 1
+authors = ["argos"]
+description = "Completions and error marks for TypeScript, TSX, JavaScript and JSX, through typescript-language-server. Needs Node.js on the PATH."
+
+[language_servers.typescript-language-server]
+name = "TypeScript Language Server"
+languages = ["TypeScript", "TSX", "JavaScript", "JSX"]
+
+[language_servers.typescript-language-server.language_ids]
+TypeScript = "typescript"
+TSX = "typescriptreact"
+JavaScript = "javascript"
+JSX = "javascriptreact"
+
+[languages.TypeScript]
+path_suffixes = ["ts", "mts", "cts"]
+
+[languages.TSX]
+path_suffixes = ["tsx"]
+
+[languages.JavaScript]
+path_suffixes = ["js", "mjs", "cjs"]
+
+[languages.JSX]
+path_suffixes = ["jsx"]

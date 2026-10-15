@@ -1,0 +1,18 @@
+id = "lua"
+name = "Lua"
+version = "0.1.0"
+schema_version = 1
+authors = ["argos"]
+description = "Syntax colours for Lua, from the tree-sitter-lua grammar. No language server."
+
+# Compiled to grammars/lua.wasm by extensions/tool/package.ps1.
+[grammars.lua]
+repository = "https://github.com/tree-sitter-grammars/tree-sitter-lua"
+# v0.5.0
+rev = "10fe0054734eec83049514ea2e718b2a56acd0c9"
+
+# languages/Lua/*.scm are the grammar's own queries at that revision (MIT, see
+# languages/Lua/LICENSE.md).
+[languages.Lua]
+grammar = "lua"
+path_suffixes = ["lua"]

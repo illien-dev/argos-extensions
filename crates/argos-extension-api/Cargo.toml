@@ -1,0 +1,23 @@
+[package]
+name = "argos-extension-api"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "The API argos language plugins are written against (compiled to wasm32-wasip2)."
+
+[lib]
+name = "argos_extension_api"
+path = "src/lib.rs"
+# The bindings only link inside a plugin built for `wasm32-wasip2`; on the host there is
+# nothing to run.
+test = false
+doctest = false
+
+# What a plugin author uses: the `Extension` trait and `register_extension!`, over the
+# bindings that `wit-bindgen` generates from `wit/extension.wit`. The interface is
+# adapted from `zed_extension_api` (Apache-2.0); see NOTICE.
+
+[dependencies]
+wit-bindgen = { version = "0.46", default-features = false, features = ["macros", "realloc", "std"] }
+serde_json = "1"

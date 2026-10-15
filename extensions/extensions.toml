@@ -1,0 +1,23 @@
+# The index of argos language plugins, in the layout of Zed's extension index
+# (github.com/zed-industries/extensions): one table per plugin, by its id.
+#
+# In the public index repository each plugin is a git submodule of its own repository
+# (`submodule = "extensions/<id>"`, with `path` when the plugin is a folder of it). In
+# this repository the plugins sit beside this file, so they are named by
+# `path` alone. `version` must match the plugin's extension.toml.
+#
+# extensions/tool/package.ps1 builds every plugin listed here into an archive
+# (extension.toml, extension.wasm, grammars/*.wasm, languages/*/*.scm) and writes
+# index.json.
+
+[rust]
+path = "rust"
+version = "0.1.0"
+
+[typescript]
+path = "typescript"
+version = "0.1.1"
+
+[lua]
+path = "lua"
+version = "0.1.0"

@@ -1,0 +1,17 @@
+argos-extension-api
+Copyright the argos authors. Licensed under the Apache License 2.0.
+
+This crate adapts parts of zed_extension_api 0.7.0
+(https://github.com/zed-industries/zed, crates/extension_api), Copyright Zed
+Industries, Inc., licensed under the Apache License 2.0:
+
+- wit/extension.wit is cut down from its wit/since_v0.6.0 files (extension.wit,
+  common.wit, platform.wit, github.wit, nodejs.wit, process.wit): the package was
+  renamed to argos:extension, `which` moved from the worktree to the world, and
+  everything but language servers was left out.
+- src/lib.rs follows the shape of its src/extension_api.rs: the `Extension` trait,
+  `register_extension!`, `LanguageServerId`, and the `Guest` implementation that
+  forwards to the registered extension.
+
+Only that Apache-2.0 crate was used. No code of Zed's GPL-licensed host was read or
+copied.
