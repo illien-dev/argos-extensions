@@ -12,7 +12,7 @@ The public index of language plugins for argos, laid out like Zed's extension in
     (`languages/<Name>/*.scm`).
 - Every release publishes one `.tar.gz` archive per plugin and an `index.json` that lists
   each archive's URL and SHA-256. The app reads that index from
-  `https://github.com/ilien-dev/argos-extensions/releases/latest/download/index.json`.
+  `https://github.com/illien-dev/argos-extensions/releases/latest/download/index.json`.
 
 ## Plugins
 
